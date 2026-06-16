@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduQuiz — Online Learning Platform</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- ══════════════ LOGIN PAGE ══════════════ -->
+<div id="page-login" class="page active">
+  <div class="auth-bg">
+    <div class="auth-split">
+
+      <!-- Left branding panel -->
+      <div class="auth-left">
+        <div class="auth-left-logo">
+          <div class="auth-left-icon">E</div>
+          <div>
+            <div class="auth-left-brand">EduQuiz</div>
+            <div class="auth-left-sub">Online Learning Platform</div>
+          </div>
+        </div>
+        <div class="auth-hero-title">Learn Smarter.<br/>Test Better.<br/>Grow Further.</div>
+        <div class="auth-hero-desc">A cloud-powered quiz and learning platform built for students and lecturers to collaborate, track progress, and achieve results.</div>
+        <div class="auth-features">
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Timed quizzes with instant AI feedback</div>
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Subject-organised study materials</div>
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Live leaderboard and performance tracking</div>
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Lecturer dashboard with student insights</div>
+        </div>
+      </div>
+
+      <!-- Right login panel -->
+      <div class="auth-right">
+
+        <!-- Student login -->
+        <div id="student-auth">
+          <div class="auth-right-title">Student Sign In</div>
+          <div class="auth-right-sub">Welcome back! Log in to continue learning.</div>
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+            <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</button>
+          </div>
+
+          <div id="form-login">
+            <div class="field-group">
+              <label class="field-label">Username</label>
+              <input id="login-username" class="field" type="text" placeholder="Enter your username"/>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Password</label>
+              <input id="login-password" class="field" type="password" placeholder="Enter your password"
+                onkeydown="if(event.key==='Enter')doLogin()"/>
+            </div>
+            <div id="login-error" class="error-msg"></div>
+            <button class="btn-primary" onclick="doLogin()">Sign In</button>
+            <div class="divider"><span>Are you a lecturer?</span></div>
+            <button class="lec-sign-btn" onclick="showLecturerPanel()">Lecturer Sign In</button>
+          </div>
+
+          <div id="form-register" style="display:none">
+            <div class="field-group">
+              <label class="field-label">Full Name</label>
+              <input id="reg-fullname" class="field" type="text" placeholder="e.g. John Doe"/>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Username</label>
+              <input id="reg-username" class="field" type="text" placeholder="Choose a username"/>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Password</label>
+              <input id="reg-password" class="field" type="password" placeholder="At least 6 characters"
+                onkeydown="if(event.key==='Enter')doRegister()"/>
+            </div>
+            <div id="register-error" class="error-msg"></div>
+            <button class="btn-primary" onclick="doRegister()">Create Account</button>
+            <div class="divider"><span>Are you a lecturer?</span></div>
+            <button class="lec-sign-btn" onclick="showLecturerPanel()">Lecturer Sign In</button>
+          </div>
+        </div>
+
+        <!-- Lecturer login -->
+        <div id="lecturer-auth" style="display:none">
+          <div class="auth-right-title">Lecturer Sign In</div>
+          <div class="auth-right-sub">Access your dashboard and manage courses.</div>
+          <div class="info-note">Lecturer accounts are assigned by the system administrator.</div>
+          <div class="field-group">
+            <label class="field-label">Username</label>
+            <input id="lec-username" class="field" type="text" placeholder="Enter lecturer username"/>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Password</label>
+            <input id="lec-password" class="field" type="password" placeholder="Enter your password"
+              onkeydown="if(event.key==='Enter')doLecturerLogin()"/>
+          </div>
+          <div id="lec-error" class="error-msg"></div>
+          <button class="btn-primary btn-green" onclick="doLecturerLogin()">Sign In as Lecturer</button>
+          <div class="divider"><span>Are you a student?</span></div>
+          <button class="lec-sign-btn" onclick="showStudentPanel()">Back to Student Portal</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="page-app" class="page">
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-brand">Edu<span>Quiz</span></div>
+    <div class="nav-links">
+      <button class="nav-link active" id="nav-dashboard-btn" onclick="goTab('dashboard',this);loadDashboard()">Dashboard</button>
+      <button class="nav-link" id="nav-materials-btn" onclick="goTab('materials',this);loadMaterials()">Materials</button>
+      <button class="nav-link" id="nav-quiz-btn" onclick="goTab('quiz',this);loadQuiz()">Quiz</button>
+      <button class="nav-link" id="nav-leaderboard-btn" onclick="goTab('leaderboard',this);loadLeaderboard()">My Results</button>
+      <button class="nav-link" id="nav-results-btn" onclick="goTab('results',this);loadResults()" style="display:none">Student Results</button>
+    </div>
+    <div class="nav-right">
+      <span id="nav-role" class="role-badge"></span>
+      <span id="nav-name" class="nav-name"></span>
+      <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- ── DASHBOARD ── -->
+  <div id="tab-dashboard" class="tab active">
+    <div class="page-wrap">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div id="dashboard-welcome" class="page-sub"></div>
+        </div>
+        <button id="btn-upload-show" class="btn-action" onclick="goTab('materials',document.getElementById('nav-materials-btn'));loadMaterials();setTimeout(showUploadForm,200)" style="display:none">+ Upload Material</button>
+      </div>
+
+      <!-- Level card (student) -->
+      <div id="level-display" class="level-card"></div>
+
+      <!-- Stat cards -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon">Q</div>
+          <div class="stat-label">Attempted</div>
+          <div class="stat-num" id="stat-attempts">0</div>
+        </div>
+        <div class="stat-card" id="card-correct">
+          <div class="stat-icon green-icon">&#10003;</div>
+          <div class="stat-label">Correct</div>
+          <div class="stat-num green" id="stat-correct">0</div>
+        </div>
+        <div class="stat-card" id="card-score">
+          <div class="stat-icon blue-icon">%</div>
+          <div class="stat-label">Score</div>
+          <div class="stat-num blue" id="stat-score">0%</div>
+        </div>
+        <div class="stat-card" id="card-remaining">
+          <div class="stat-icon" style="background:#fef3c7;color:#b45309">R</div>
+          <div class="stat-label">Remaining</div>
+          <div class="stat-num" style="color:#b45309" id="stat-remaining">0</div>
+        </div>
+        <div class="stat-card" id="card-lec-quizzes" style="display:none">
+          <div class="stat-icon blue-icon">Q</div>
+          <div class="stat-label">Questions Created</div>
+          <div class="stat-num blue" id="lec-stat-quizzes">0</div>
+        </div>
+        <div class="stat-card" id="card-lec-students" style="display:none">
+          <div class="stat-icon" style="background:#f3e8ff;color:#7c3aed">S</div>
+          <div class="stat-label">Students</div>
+          <div class="stat-num" style="color:#7c3aed" id="lec-stat-students">0</div>
+        </div>
+        <div class="stat-card" id="card-lec-classscore" style="display:none">
+          <div class="stat-icon green-icon">%</div>
+          <div class="stat-label">Class Average</div>
+          <div class="stat-num green" id="lec-stat-classscore">0%</div>
+        </div>
+      </div>
+
+      <!-- Subject breakdown (student) -->
+      <div id="subj-breakdown-wrap" class="subj-breakdown" style="display:none">
+        <div class="subj-breakdown-title">Performance by Subject</div>
+        <div id="subj-breakdown-body"></div>
+      </div>
+
+      <!-- Subject breakdown (lecturer) -->
+      <div id="lec-subj-wrap" style="display:none">
+        <div class="subj-breakdown" style="margin-bottom:28px">
+          <div class="subj-breakdown-title">Class Performance by Subject</div>
+          <div id="lec-subj-body"></div>
+        </div>
+      </div>
+
+      <!-- Student table (lecturer) -->
+      <div id="student-overview" style="display:none">
+        <div class="section-title" style="margin-bottom:20px">Student Performance Overview</div>
+        <div class="table-wrap">
+          <table class="student-table">
+            <thead><tr><th>#</th><th>Student</th><th>Attempted</th><th>Correct</th><th>Score</th></tr></thead>
+            <tbody id="student-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── MATERIALS ── -->
+  <div id="tab-materials" class="tab">
+    <div class="page-wrap">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Study Materials</div>
+          <div class="page-sub">Download lecture notes, slides and documents</div>
+        </div>
+        <button id="btn-upload-show2" class="btn-action" onclick="showUploadForm()" style="display:none">+ Upload Material</button>
+      </div>
+
+      <div id="upload-form" class="form-card" style="display:none">
+        <div class="form-card-title">Upload New Material</div>
+        <div class="field-row">
+          <div class="field-group" style="flex:1">
+            <label class="field-label">Title</label>
+            <input id="mat-title" class="field" type="text" placeholder="e.g. Python Chapter 3 Notes"/>
+          </div>
+          <div class="field-group" style="flex:1">
+            <label class="field-label">Subject / Category</label>
+            <input id="mat-subject" class="field" type="text" placeholder="e.g. Python, DBMS, E-Commerce"/>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">File &nbsp;<span style="font-weight:400;color:#94a3b8">(PDF, PPTX or DOCX only)</span></label>
+          <input id="mat-file" class="field" type="file" accept=".pdf,.pptx,.docx"/>
+        </div>
+        <div id="upload-progress-wrap" style="display:none">
+          <div class="upload-progress-label">
+            <span>Uploading file...</span>
+            <span id="upload-progress-label-pct">0%</span>
+          </div>
+          <div class="upload-progress-bar-wrap"><div id="upload-progress-bar" class="upload-progress-bar"></div></div>
+        </div>
+        <div class="btn-row" style="margin-top:20px">
+          <button class="btn-primary" style="flex:0 0 auto;width:auto;padding:12px 32px" onclick="uploadMaterial()">Upload File</button>
+          <button class="btn-outline" style="flex:0 0 auto;width:auto;padding:12px 24px" onclick="hideUploadForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="mat-list"></div>
+    </div>
+  </div>
+
+  <!-- ── QUIZ ── -->
+
+  <!-- ── QUIZ ── -->
+<div id="tab-quiz" class="tab">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Quiz</div>
+        <div class="page-sub">Answer questions and get instant AI feedback</div>
+      </div>
+    </div>
+
+    <!-- Lecturer Create Form -->
+    <div id="lecturer-quiz-form" class="form-card" style="display:none">
+      <div class="form-card-title">Create New Quiz Question</div>
+      <div class="field-group">
+        <label class="field-label">Question</label>
+        <input type="text" id="q-question" class="field" placeholder="Enter question">
+      </div>
+      <div class="options-grid">
+        <div class="field-group"><label class="field-label">Option A</label><input type="text" id="q-a" class="field"></div>
+        <div class="field-group"><label class="field-label">Option B</label><input type="text" id="q-b" class="field"></div>
+        <div class="field-group"><label class="field-label">Option C</label><input type="text" id="q-c" class="field"></div>
+        <div class="field-group"><label class="field-label">Option D</label><input type="text" id="q-d" class="field"></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group" style="flex:1">
+          <label class="field-label">Correct Answer</label>
+          <select id="q-correct" class="field">
+            <option value="a">A</option>
+            <option value="b">B</option>
+            <option value="c">C</option>
+            <option value="d">D</option>
+          </select>
+        </div>
+        <div class="field-group" style="flex:1">
+          <label class="field-label">Subject / Category</label>
+          <input type="text" id="q-subject" class="field" placeholder="e.g. Software Engineering">
+        </div>
+      </div>
+      <button onclick="createQuiz()" class="btn-primary">Create Question</button>
+    </div>
+
+    <!-- Student: Subject Categories -->
+    <div id="subject-categories" class="subj-breakdown">
+      <div class="subj-breakdown-title">Select Subject Category</div>
+      <div id="subject-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px;"></div>
+    </div>
+
+    <!-- Selected Subject View -->
+    <div id="selected-subject-quizzes" style="display: none;">
+      <button onclick="backToSubjects()" class="back-btn" style="margin-bottom: 24px;">← Back to All Subjects</button>
+      
+      <div id="current-subject-header" style="margin-bottom: 32px;">
+        <div id="current-subject-title" class="section-title" style="margin:0;"></div>
+        <div id="current-subject-count" style="color: var(--gray-600); font-size: 18px; margin-top: 8px;"></div>
+      </div>
+      
+      <div id="quiz-list-for-subject"></div>
+    </div>
+  </div>
+</div>
+   <!-- <div id="tab-quiz" class="tab">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Quiz</div>
+        <div class="page-sub">Answer questions and get instant AI feedback</div>
+      </div>
+    </div>
+
+    !-- Lecturer Create Form --
+    <div id="lecturer-quiz-form" class="form-card" style="display:none">
+      <div class="form-card-title">Create New Quiz Question</div>
+      <div class="field-group">
+        <label class="field-label">Question</label>
+        <input type="text" id="q-question" class="field" placeholder="Enter question">
+      </div>
+      <div class="options-grid">
+        <div class="field-group"><label class="field-label">Option A</label><input type="text" id="q-a" class="field"></div>
+        <div class="field-group"><label class="field-label">Option B</label><input type="text" id="q-b" class="field"></div>
+        <div class="field-group"><label class="field-label">Option C</label><input type="text" id="q-c" class="field"></div>
+        <div class="field-group"><label class="field-label">Option D</label><input type="text" id="q-d" class="field"></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group" style="flex:1">
+          <label class="field-label">Correct Answer</label>
+          <select id="q-correct" class="field">
+            <option value="a">A</option>
+            <option value="b">B</option>
+            <option value="c">C</option>
+            <option value="d">D</option>
+          </select>
+        </div>
+        <div class="field-group" style="flex:1">
+          <label class="field-label">Subject / Category</label>
+          <input type="text" id="q-subject" class="field" placeholder="e.g. Software Engineering">
+        </div>
+      </div>
+      <button onclick="createQuiz()" class="btn-primary">Create Question</button>
+    </div>
+
+    !-- Student: Subject Categories --
+    <div id="subject-categories" class="subj-breakdown">
+      <div class="subj-breakdown-title">Select Subject Category</div>
+      <div id="subject-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px;"></div>
+    </div>
+
+    !-- Selected Subject View --
+    <div id="selected-subject-quizzes" style="display: none;">
+      <button onclick="backToSubjects()" class="back-btn" style="margin-bottom: 24px;">← Back to All Subjects</button>
+      
+      <div id="current-subject-header" style="margin-bottom: 32px;">
+        <div id="current-subject-title" class="section-title" style="margin:0;"></div>
+        <div id="current-subject-count" style="color: var(--gray-600); font-size: 18px; margin-top: 8px;"></div>
+      </div>
+      
+      <div id="quiz-list-for-subject"></div>
+    </div>
+
+  </div>
+</div> -->
+   <!-- <div id="tab-quiz" class="tab">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Quiz</div>
+        <div class="page-sub">Answer questions and get instant AI feedback</div>
+      </div>
+    </div>
+
+    !-- Lecturer Create Form --
+    <div id="lecturer-quiz-form" class="form-card" style="display:none">
+      <div class="form-card-title">Create New Quiz Question</div>
+      <div class="field-group">
+        <label class="field-label">Question</label>
+        <input type="text" id="q-question" class="field" placeholder="Enter question">
+      </div>
+      <div class="options-grid">
+        <div class="field-group"><label class="field-label">Option A</label><input type="text" id="q-a" class="field"></div>
+        <div class="field-group"><label class="field-label">Option B</label><input type="text" id="q-b" class="field"></div>
+        <div class="field-group"><label class="field-label">Option C</label><input type="text" id="q-c" class="field"></div>
+        <div class="field-group"><label class="field-label">Option D</label><input type="text" id="q-d" class="field"></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group" style="flex:1">
+          <label class="field-label">Correct Answer</label>
+          <select id="q-correct" class="field">
+            <option value="a">A</option><option value="b">B</option><option value="c">C</option><option value="d">D</option>
+          </select>
+        </div>
+        <div class="field-group" style="flex:1">
+          <label class="field-label">Subject / Category</label>
+          <input type="text" id="q-subject" class="field" placeholder="e.g. Software Engineering">
+        </div>
+      </div>
+      <button onclick="createQuiz()" class="btn-primary">Create Question</button>
+    </div>
+
+    !-- Student: Subject Categories --
+    <div id="subject-categories" class="subj-breakdown">
+      <div class="subj-breakdown-title">Select Subject Category</div>
+      <div id="subject-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;"></div>
+    </div>
+
+    !-- Selected Subject View --
+    <div id="selected-subject-quizzes" style="display: none;">
+      <div style="margin-bottom: 28px;">
+        <button onclick="backToSubjects()" class="back-btn">← Back to All Subjects</button>
+      </div>
+      <div id="current-subject-header" style="margin-bottom: 32px;">
+        <div id="current-subject-title" class="section-title" style="margin:0; font-size: 32px;"></div>
+        <div id="current-subject-count" style="color: var(--gray-600); font-size: 18px;"></div>
+      </div>
+      <div id="quiz-list-for-subject"></div>
+    </div>
+  </div>
+</div> -->
+   <!-- <div id="tab-quiz" class="tab">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Quiz</div>
+        <div class="page-sub">Answer questions and get instant AI feedback</div>
+      </div>
+    </div>
+
+    !-- Lecturer: Create Form -->
+    <!-- <div id="lecturer-quiz-form" class="form-card" style="display:none"> 
+      <div class="form-card-title">Create New Quiz Question</div>
+      
+      <div class="field-group">
+        <label class="field-label">Question</label>
+        <input type="text" id="q-question" class="field" placeholder="Enter question">
+      </div>
+      
+      <div class="options-grid">
+        <div class="field-group">
+          <label class="field-label">Option A</label>
+          <input type="text" id="q-a" class="field">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Option B</label>
+          <input type="text" id="q-b" class="field">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Option C</label>
+          <input type="text" id="q-c" class="field">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Option D</label>
+          <input type="text" id="q-d" class="field">
+        </div>
+      </div>
+      
+      <div class="field-row">
+        <div class="field-group" style="flex:1">
+          <label class="field-label">Correct Answer</label>
+          <select id="q-correct" class="field">
+            <option value="a">A</option>
+            <option value="b">B</option>
+            <option value="c">C</option>
+            <option value="d">D</option>
+          </select>
+        </div>
+        <div class="field-group" style="flex:1">
+          <label class="field-label">Subject / Category</label>
+          <input type="text" id="q-subject" class="field" placeholder="e.g. Software Engineering">
+        </div>
+      </div>
+      
+      <button onclick="createQuiz()" class="btn-primary">Create Question</button>
+    </div>
+
+    !-- Student: Subject Categories -->
+    <!-- <div id="subject-categories" class="subj-breakdown"> 
+      <div class="subj-breakdown-title">Select Subject Category</div>
+      <div id="subject-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;"></div>
+    </div>
+
+    !-- Selected Subject View 
+    <div id="selected-subject-quizzes" style="display: none;">
+      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+        <button onclick="backToSubjects()" class="btn-outline">← Back to All Subjects</button>
+        <div>
+          <div id="current-subject-title" class="section-title" style="margin:0;"></div>
+          <div id="current-subject-count" style="color: var(--gray-600);"></div>
+        </div>
+      </div>
+      <div id="quiz-list-for-subject"></div>
+    </div>
+
+  </div>
+</div> -->
+  <!-- <div id="tab-quiz" class="tab">
+    <div class="page-wrap">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Quiz</div>
+          <div class="page-sub" id="quiz-page-sub">Answer questions and get instant AI feedback</div>
+        </div>
+      </div>
+
+      <div id="lecturer-quiz-form" class="form-card" style="display:none">
+        <div class="form-card-title">Create New Quiz Question</div>
+        <div class="field-group">
+          <label class="field-label">Question</label>
+          <input id="q-question" class="field" type="text" placeholder="Type the question here..."/>
+        </div>
+        <div class="options-grid">
+          <div class="field-group"><label class="field-label">Option A</label><input id="q-a" class="field" type="text" placeholder="Option A"/></div>
+          <div class="field-group"><label class="field-label">Option B</label><input id="q-b" class="field" type="text" placeholder="Option B"/></div>
+          <div class="field-group"><label class="field-label">Option C</label><input id="q-c" class="field" type="text" placeholder="Option C"/></div>
+          <div class="field-group"><label class="field-label">Option D</label><input id="q-d" class="field" type="text" placeholder="Option D"/></div>
+        </div>
+        <div class="field-row">
+          <div class="field-group" style="flex:1">
+            <label class="field-label">Correct Answer</label>
+            <select id="q-correct" class="field">
+              <option value="a">A</option><option value="b">B</option>
+              <option value="c">C</option><option value="d">D</option>
+            </select>
+          </div>
+          <div class="field-group" style="flex:1">
+            <label class="field-label">Subject</label>
+            <input id="q-subject" class="field" type="text" placeholder="e.g. Python, DBMS, E-Commerce"/>
+          </div>
+          <div class="field-group" style="flex:0 0 140px">
+            <label class="field-label">Time Limit (sec)</label>
+            <input id="q-time" class="field" type="number" value="30" min="10" max="300"/>
+          </div>
+        </div>
+        <button class="btn-action" onclick="createQuiz()" style="margin-top:4px">Create Question</button>
+      </div>
+
+      <div id="quiz-list"></div>
+    </div>
+  /</div> -->
+
+  <!-- ── MY RESULTS (student) ── -->
+  <div id="tab-leaderboard" class="tab">
+    <div class="page-wrap">
+      <div class="page-header">
+        <div>
+          <div class="page-title">My Results</div>
+          <div class="page-sub">Your rankings, scores and quiz history</div>
+        </div>
+      </div>
+      <div class="section-title" style="margin-bottom:18px">Overall Leaderboard</div>
+      <div id="leaderboard-list" class="lb-list"></div>
+      <div class="section-title" style="margin:36px 0 20px">My Quiz History &amp; AI Feedback</div>
+      <div id="leaderboard-feedback-history"></div>
+    </div>
+  </div>
+
+  <!-- ── STUDENT RESULTS (lecturer) ── -->
+  <div id="tab-results" class="tab">
+    <div class="page-wrap">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Student Results</div>
+          <div class="page-sub">AI-powered guidance and detailed quiz results by student</div>
+        </div>
+      </div>
+      <div id="results-list"></div>
+    </div>
+  </div>
+
+</div><!-- end page-app -->
+
+<script src="/static/js/app.js"></script>
+<script>
+  // Show upload button in materials tab
+  function showUploadForm() {
+    const f = document.getElementById('upload-form');
+    f.style.display = 'block';
+    f.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function hideUploadForm() { document.getElementById('upload-form').style.display = 'none'; }
+
+  // Wire upload button in dashboard
+  document.getElementById('btn-upload-show') && document.getElementById('btn-upload-show').addEventListener('click', function() {
+    goTab('materials', document.getElementById('nav-materials-btn'));
+    loadMaterials();
+    setTimeout(showUploadForm, 300);
+  });
+</script>
+</body>
+</html>
