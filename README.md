@@ -2,6 +2,13 @@
 
 A full-stack education platform built with **FastAPI**, **Azure SQL Database**, and **Azure Blob Storage**, featuring AI-powered personalized feedback using Groq LLaMA 3.8B.
 
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
+![Azure](https://img.shields.io/badge/Azure-Cloud-0078D4?logo=microsoftazure&logoColor=white)
+![Azure SQL](https://img.shields.io/badge/Azure%20SQL-Database-0078D4?logo=microsoftsqlserver&logoColor=white)
+![Blob Storage](https://img.shields.io/badge/Azure-Blob%20Storage-0078D4?logo=microsoftazure&logoColor=white)
+![JWT](https://img.shields.io/badge/Auth-JWT-black?logo=jsonwebtokens&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
 **GitHub**: [EduQuiz Repository](https://github.com/lakshima045/EduQuiz-Online-Learning-Platform)
 
 ---
